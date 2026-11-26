@@ -1,5 +1,6 @@
 using System;
 using System.ComponentModel.DataAnnotations;
+using System.ComponentModel.DataAnnotations.Schema;
 
 namespace ST10038937_prog7311_poe1.Models
 {
@@ -14,6 +15,9 @@ namespace ST10038937_prog7311_poe1.Models
         public string Content { get; set; } = string.Empty;
 
         [Required]
+        public string UserId { get; set; } = string.Empty;
+
+        [ForeignKey(nameof(UserId))]
         public virtual ApplicationUser? User { get; set; }
 
         public virtual ICollection<PostReply> Replies { get; set; }

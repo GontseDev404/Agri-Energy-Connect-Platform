@@ -10,7 +10,7 @@ namespace ST10038937_prog7311_poe1.Controllers.Api
 {
     [ApiController]
     [Route("api/[controller]")]
-    [Authorize(AuthenticationSchemes = "Bearer")]
+    [Authorize]
     public class NotificationApiController : ControllerBase
     {
         private readonly INotificationService _notificationService;

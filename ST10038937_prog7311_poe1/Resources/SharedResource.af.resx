@@ -1,6 +1,6 @@
-<?xml version="1.0" encoding="utf-8"?>
+<?xml version='1.0' encoding='utf-8'?>
 <root>
-  <!-- Shared -->
+  
   <data name="Welcome" xml:space="preserve">
     <value>Welkom by Agri-Energy Connect!</value>
   </data>
@@ -33,7 +33,7 @@
   <data name="SecureAuditedDescription" xml:space="preserve"><value>Ons platform is gebou met sekuriteit in gedagte, met rolgebaseerde toegang en omvattende ouditspore om data-integriteit te verseker.</value></data>
   <data name="ViewAuditLogs" xml:space="preserve"><value>Besoek Ouditlogs</value></data>
 
-  <!-- About Page -->
+  
   <data name="AboutAgriEnergyConnect" xml:space="preserve">
     <value>Oor Agri-Energy Connect</value>
   </data>
@@ -261,12 +261,11 @@
   <data name="Email" xml:space="preserve"><value>E-pos</value></data>
   <data name="PhoneNumber" xml:space="preserve"><value>Telefoonnommer</value></data>
   <data name="FarmerActionsFor" xml:space="preserve"><value>Handelinge vir</value></data>
-  <data name="ViewDetailsFor" xml:space="preserve"><value>Besoek besonderhede vir</value></data>
   <data name="NoFarmersFound" xml:space="preserve"><value>Geen boere gevind nie.</value></data>
   <data name="AuditLogs" xml:space="preserve"><value>Oudit Logs</value></data>
   <data name="NoAuditLogsFound" xml:space="preserve"><value>Geen oudit logs gevind nie.</value></data>
 
-  <!-- Notification System -->
+  
   <data name="Notifications" xml:space="preserve">
     <value>Kennisgewings</value>
   </data>
@@ -284,9 +283,6 @@
   </data>
   <data name="MarkAsRead" xml:space="preserve">
     <value>Merk as Gelees</value>
-  </data>
-  <data name="Delete" xml:space="preserve">
-    <value>Verwyder</value>
   </data>
   <data name="Critical" xml:space="preserve">
     <value>Krities</value>

@@ -15,8 +15,9 @@ namespace ST10038937_prog7311_poe1.Services
                 options.Password.RequireLowercase = true;
                 options.Password.RequireUppercase = true;
                 options.Password.RequireNonAlphanumeric = true;
-                options.Password.RequiredLength = 12; // Increased from 8
-                options.Password.RequiredUniqueChars = 3; // Increased from 1
+                // Long enough for the local dummy passwords, short enough that those accounts can actually be created.
+                options.Password.RequiredLength = 8;
+                options.Password.RequiredUniqueChars = 3;
 
                 // Lockout settings
                 options.Lockout.DefaultLockoutTimeSpan = TimeSpan.FromMinutes(15);
@@ -25,7 +26,7 @@ namespace ST10038937_prog7311_poe1.Services
 
                 // User settings
                 options.User.RequireUniqueEmail = true;
-                options.User.AllowedUserNameCharacters = "abcdefghijklmnopqrstuvwxyzABCDEFGHIJKLMNOPQRSTUVWXYZ0123456789._-";
+                options.User.AllowedUserNameCharacters = "abcdefghijklmnopqrstuvwxyzABCDEFGHIJKLMNOPQRSTUVWXYZ0123456789-._@+";
                 options.SignIn.RequireConfirmedEmail = false; // Set to true in production
                 options.SignIn.RequireConfirmedPhoneNumber = false;
 

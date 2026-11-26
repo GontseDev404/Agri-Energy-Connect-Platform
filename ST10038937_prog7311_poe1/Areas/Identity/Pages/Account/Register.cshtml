@@ -30,21 +30,14 @@
                             </div>
                         </div>
                     </div>
-                    <div class="form-floating mb-3">
-                        <select asp-for="Input.Role" class="form-select rounded-3 border border-2" aria-required="true">
-                            <option value="" selected disabled>Select your role</option>
-                            <option value="Farmer">Farmer</option>
-                            <option value="Employee">Employee</option>
-                        </select>
-                        <label asp-for="Input.Role">Role</label>
-                        <span asp-validation-for="Input.Role" class="invalid-feedback"></span>
-                    </div>
+                    <input asp-for="Input.Role" type="hidden" value="Farmer" />
+                    <p class="small text-muted">This form creates a farmer account. Employees and admins are invited by an administrator.</p>
                     <div class="form-floating mb-3">
                         <input asp-for="Input.EmailUsername" class="form-control rounded-3 border border-2" autocomplete="username" aria-required="true" placeholder="username" />
                         <label asp-for="Input.EmailUsername">Email Username</label>
                         <span asp-validation-for="Input.EmailUsername" class="invalid-feedback"></span>
                         <small class="form-text text-muted">
-                            Your email will be your username followed by @@farmer.com or @@agrienergy.com based on your role.
+                            Your sign-in address will be this username followed by @@farmer.com.
                         </small>
                     </div>
                     <div class="form-floating mb-3">

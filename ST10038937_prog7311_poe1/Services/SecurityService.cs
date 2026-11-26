@@ -127,7 +127,7 @@ namespace ST10038937_prog7311_poe1.Services
             return result;
         }
 
-        public async Task<SecurityValidationResult> ValidateUsernameAsync(string userName)
+        public Task<SecurityValidationResult> ValidateUsernameAsync(string userName)
         {
             var result = new SecurityValidationResult { IsValid = true };
 
@@ -160,7 +160,7 @@ namespace ST10038937_prog7311_poe1.Services
                 result.Errors.Add("Username cannot be a reserved word.");
             }
 
-            return result;
+            return Task.FromResult(result);
         }
 
         public async Task<bool> IsAccountLockedAsync(string userName)

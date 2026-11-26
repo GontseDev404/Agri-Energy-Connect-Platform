@@ -7,6 +7,7 @@ using Microsoft.OpenApi.Models;
 using Microsoft.AspNetCore.Authentication.JwtBearer;
 using Microsoft.IdentityModel.Tokens;
 using System.Text;
+using Microsoft.AspNetCore.Authentication;
 
 var builder = WebApplication.CreateBuilder(args);
 
@@ -56,27 +57,73 @@ builder.Services.AddScoped<IDatabaseOptimizationService, DatabaseOptimizationSer
 // Add Security Service
 builder.Services.AddScoped<ISecurityService, SecurityService>();
 
+// Add Database Optimization Service (used by the dashboards)
+builder.Services.AddMemoryCache();
+builder.Services.AddScoped<IDatabaseOptimizationService, DatabaseOptimizationService>();
+
 // Add HttpContextAccessor for IP logging
 builder.Services.AddHttpContextAccessor();
 
-// Configure JWT Authentication
+// The signing key is never stored in appsettings. User-secrets and environment
+// variables populate JwtSettings:SecretKey. JWT_SECRET is accepted as a fallback.
+// Development can start with a local-only key so the prototype runs out of the box.
+const string burnedJwtSecret = "your-super-secret-key-with-at-least-32-characters-for-security";
+const string developmentJwtFallback = "local-dev-only-agri-energy-connect-jwt-key";
 var jwtSettings = builder.Configuration.GetSection("JwtSettings");
 var secretKey = jwtSettings["SecretKey"];
-var issuer = jwtSettings["Issuer"];
-var audience = jwtSettings["Audience"];
+if (string.IsNullOrWhiteSpace(secretKey))
+{
+    secretKey = Environment.GetEnvironmentVariable("JWT_SECRET");
+}
+if (string.IsNullOrWhiteSpace(secretKey) || secretKey == burnedJwtSecret)
+{
+    if (builder.Environment.IsDevelopment())
+    {
+        secretKey = developmentJwtFallback;
+        Console.WriteLine("WARNING: Using the development-only JWT signing key. Set JwtSettings:SecretKey with user-secrets, JwtSettings__SecretKey, or JWT_SECRET before any non-local use. The key previously committed in appsettings.json is burned.");
+    }
+    else
+    {
+        throw new InvalidOperationException("JWT signing key is not configured. Set JwtSettings__SecretKey or JWT_SECRET.");
+    }
+}
+if (Encoding.UTF8.GetByteCount(secretKey) < 32)
+{
+    throw new InvalidOperationException("JWT signing key must be at least 32 bytes.");
+}
 
+// Keep token generation and validation on the same key, including the development fallback.
+builder.Configuration["JwtSettings:SecretKey"] = secretKey;
+
+var issuer = jwtSettings["Issuer"] ?? "AgriEnergyConnect";
+var audience = jwtSettings["Audience"] ?? "AgriEnergyConnectUsers";
+
+const string smartAuthScheme = "Smart";
 builder.Services.AddAuthentication(options =>
 {
-    options.DefaultAuthenticateScheme = "Bearer";
-    options.DefaultChallengeScheme = "Bearer";
+    options.DefaultScheme = smartAuthScheme;
+    options.DefaultAuthenticateScheme = smartAuthScheme;
+    options.DefaultChallengeScheme = smartAuthScheme;
 })
-.AddJwtBearer("Bearer", options =>
+.AddPolicyScheme(smartAuthScheme, "Cookie or JWT", options =>
 {
-    options.TokenValidationParameters = new Microsoft.IdentityModel.Tokens.TokenValidationParameters
+    options.ForwardDefaultSelector = context =>
+    {
+        var authorization = context.Request.Headers.Authorization.ToString();
+        if (!string.IsNullOrEmpty(authorization) && authorization.StartsWith("Bearer ", StringComparison.OrdinalIgnoreCase))
+        {
+            return JwtBearerDefaults.AuthenticationScheme;
+        }
+
+        return IdentityConstants.ApplicationScheme;
+    };
+})
+.AddJwtBearer(JwtBearerDefaults.AuthenticationScheme, options =>
+{
+    options.TokenValidationParameters = new TokenValidationParameters
     {
         ValidateIssuerSigningKey = true,
-        IssuerSigningKey = new Microsoft.IdentityModel.Tokens.SymmetricSecurityKey(
-            System.Text.Encoding.UTF8.GetBytes(secretKey!)),
+        IssuerSigningKey = new SymmetricSecurityKey(Encoding.UTF8.GetBytes(secretKey)),
         ValidateIssuer = true,
         ValidIssuer = issuer,
         ValidateAudience = true,
@@ -136,6 +183,28 @@ builder.Services.ConfigureApplicationCookie(options =>
     options.LoginPath = "/Identity/Account/Login";
     options.LogoutPath = "/Identity/Account/Logout";
     options.AccessDeniedPath = "/Identity/Account/AccessDenied";
+    options.Events.OnRedirectToLogin = context =>
+    {
+        if (context.Request.Path.StartsWithSegments("/api"))
+        {
+            context.Response.StatusCode = StatusCodes.Status401Unauthorized;
+            return Task.CompletedTask;
+        }
+
+        context.Response.Redirect(context.RedirectUri);
+        return Task.CompletedTask;
+    };
+    options.Events.OnRedirectToAccessDenied = context =>
+    {
+        if (context.Request.Path.StartsWithSegments("/api"))
+        {
+            context.Response.StatusCode = StatusCodes.Status403Forbidden;
+            return Task.CompletedTask;
+        }
+
+        context.Response.Redirect(context.RedirectUri);
+        return Task.CompletedTask;
+    };
 });
 
 var app = builder.Build();
@@ -151,7 +220,18 @@ app.Use(async (context, next) =>
     {
         var logger = context.RequestServices.GetRequiredService<ILogger<Program>>();
         logger.LogError(ex, "An unhandled exception occurred while processing the request.");
-        // Optionally, redirect to error page or return a generic error response
+        if (context.Response.HasStarted)
+        {
+            throw;
+        }
+
+        if (context.Request.Path.StartsWithSegments("/api"))
+        {
+            context.Response.StatusCode = StatusCodes.Status500InternalServerError;
+            await context.Response.WriteAsJsonAsync(new { message = "An unexpected error occurred." });
+            return;
+        }
+
         context.Response.Redirect("/Home/Error");
     }
 });
@@ -191,7 +271,7 @@ using (var scope = app.Services.CreateScope())
     {
         var logger = services.GetRequiredService<ILogger<Program>>();
         logger.LogError(ex, "An error occurred while seeding the database.");
-        Console.WriteLine($"Database initialization error: {ex.Message}");
+        throw;
     }
 }
 

@@ -27,10 +27,10 @@ namespace ST10038937_prog7311_poe1.Controllers
         }
 
         // GET: Forum
-                public async Task<IActionResult> Index(string search)
+        public async Task<IActionResult> Index(string? search)
         {
             string cacheKey = $"forumPosts_{search}";
-            if (!_cache.TryGetValue(cacheKey, out List<ForumPost> posts))
+            if (!_cache.TryGetValue(cacheKey, out List<ForumPost>? posts))
             {
                 var postsQuery = _context.ForumPosts.Include(p => p.User).AsNoTracking().OrderByDescending(p => p.CreatedAt).AsQueryable();
                 if (!string.IsNullOrWhiteSpace(search))
@@ -63,6 +63,7 @@ namespace ST10038937_prog7311_poe1.Controllers
                     return Challenge(); // Not logged in
                 }
 
+                post.UserId = user.Id;
                 post.User = user;
                 post.CreatedAt = DateTime.UtcNow;
 

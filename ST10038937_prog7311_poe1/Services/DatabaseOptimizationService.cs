@@ -51,18 +51,18 @@ namespace ST10038937_prog7311_poe1.Services
                 _cache.Set(cacheKey, cachedData, duration);
                 
                 _logger.LogInformation("Cached data for key: {CacheKey}, Duration: {Duration}, Count: {Count}", 
-                    cacheKey, duration, cachedData.Count);
+                    cacheKey, duration, cachedData?.Count ?? 0);
             }
             else
             {
-                _logger.LogDebug("Cache hit for key: {CacheKey}, Count: {Count}", cacheKey, cachedData.Count);
+                _logger.LogDebug("Cache hit for key: {CacheKey}, Count: {Count}", cacheKey, cachedData?.Count ?? 0);
             }
 
             stopwatch.Stop();
             _logger.LogDebug("GetCachedDataAsync completed in {ElapsedMs}ms for key: {CacheKey}", 
                 stopwatch.ElapsedMilliseconds, cacheKey);
 
-            return cachedData;
+            return cachedData ?? new List<T>();
         }
 
         public async Task<T?> GetCachedSingleAsync<T>(string cacheKey, Func<Task<T?>> dataFactory, TimeSpan? cacheDuration = null) where T : class

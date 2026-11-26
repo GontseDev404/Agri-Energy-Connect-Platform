@@ -1,189 +1,146 @@
 using Microsoft.AspNetCore.Identity;
 using Microsoft.EntityFrameworkCore;
 using ST10038937_prog7311_poe1.Models;
-using System.Diagnostics;
 
 namespace ST10038937_prog7311_poe1.Data
 {
     public static class DbInitializer
     {
+        public const string AdminEmail = "admin@agrienergy.com";
+        public const string AdminPassword = "Admin123!";
+        public const string EmployeeEmail = "employee@agrienergy.com";
+        public const string EmployeePassword = "Employee1!";
+        public const string FarmerPassword = "Farmer1!";
+
         public static async Task Initialize(IServiceProvider serviceProvider, UserManager<ApplicationUser> userManager, RoleManager<IdentityRole> roleManager)
         {
-            try
+            using var context = new ApplicationDbContext(
+                serviceProvider.GetRequiredService<DbContextOptions<ApplicationDbContext>>());
+
+            // Create the local SQLite file from the current model. The file is not part of the repository.
+            context.Database.EnsureCreated();
+
+            foreach (var role in new[] { "Farmer", "Employee", "Admin" })
             {
-                using (var context = new ApplicationDbContext(
-                    serviceProvider.GetRequiredService<DbContextOptions<ApplicationDbContext>>()))
+                if (!await roleManager.RoleExistsAsync(role))
                 {
-                    // Create database if it doesn't exist and apply migrations
-                    context.Database.EnsureCreated();
-                    Debug.WriteLine("Database created successfully.");
-
-                    // Check if roles exist
-                    if (!await roleManager.RoleExistsAsync("Farmer"))
+                    var roleResult = await roleManager.CreateAsync(new IdentityRole(role));
+                    if (!roleResult.Succeeded)
                     {
-                        await roleManager.CreateAsync(new IdentityRole("Farmer"));
-                    }
-                    
-                    if (!await roleManager.RoleExistsAsync("Employee"))
-                    {
-                        await roleManager.CreateAsync(new IdentityRole("Employee"));
-                    }
-                    // Add Admin role
-                    if (!await roleManager.RoleExistsAsync("Admin"))
-                    {
-                        await roleManager.CreateAsync(new IdentityRole("Admin"));
-                    }
-
-                    // Add sample admin user if it doesn't exist
-                    var adminEmail = "admin@agrienergy.com";
-                    if (await userManager.FindByEmailAsync(adminEmail) == null)
-                    {
-                        var admin = new ApplicationUser
-                        {
-                            UserName = adminEmail,
-                            Email = adminEmail,
-                            EmailConfirmed = true,
-                            FirstName = "System",
-                            LastName = "Administrator",
-                            UserRole = "Admin"
-                        };
-                        var result = await userManager.CreateAsync(admin, "Admin1!");
-                        if (result.Succeeded)
-                        {
-                            await userManager.AddToRoleAsync(admin, "Admin");
-                        }
-                    }
-
-                    // Add sample employee user if it doesn't exist
-                    var employeeEmail = "employee@agrienergy.com";
-                    if (await userManager.FindByEmailAsync(employeeEmail) == null)
-                    {
-                        var employee = new ApplicationUser
-                        {
-                            UserName = employeeEmail,
-                            Email = employeeEmail,
-                            EmailConfirmed = true,
-                            FirstName = "Admin",
-                            LastName = "User",
-                            UserRole = "Employee"
-                        };
-
-                        var result = await userManager.CreateAsync(employee, "Employee1!");
-                        if (result.Succeeded)
-                        {
-                            await userManager.AddToRoleAsync(employee, "Employee");
-                        }
-                }
-
-                    // Add sample farmers if they don't exist
-                    if (!context.Farmers.Any())
-                    {
-                        // Create sample farmer user accounts
-                        string[] farmerEmails = { "john@farm.com", "sarah@greenfarm.com", "michael@organicfarm.com" };
-                        string[] farmerNames = { "John Smith", "Sarah Johnson", "Michael Brown" };
-                        string[] farmNames = { "Smith Family Farm", "Green Valley Farm", "Organic Harvest Farm" };
-                        var random = new Random(); // Create random instance here
-                        
-                        for (int i = 0; i < farmerEmails.Length; i++)
-                        {
-                            var farmerEmail = farmerEmails[i];
-                            if (await userManager.FindByEmailAsync(farmerEmail) == null)
-                            {
-                                var farmer = new ApplicationUser
-                                {
-                                    UserName = farmerEmail,
-                                    Email = farmerEmail,
-                                    EmailConfirmed = true,
-                                    FirstName = farmerNames[i].Split(' ')[0],
-                                    LastName = farmerNames[i].Split(' ')[1],
-                                    UserRole = "Farmer"
-                                };
-
-                                var result = await userManager.CreateAsync(farmer, "Farmer1!");
-                                if (result.Succeeded)
-                                {
-                                    await userManager.AddToRoleAsync(farmer, "Farmer");
-                                    
-                                    // Create farmer profile
-                                    var farmerProfile = new Farmer
-                                    {
-                                        Name = farmerNames[i],
-                                        FarmName = farmNames[i],
-                                        Address = $"{i+100} Farm Road, Farmville",
-                                        PhoneNumber = GenerateSouthAfricanPhoneNumber(random),
-                                        Email = farmerEmail,
-                                        UserId = farmer.Id
-                                    };
-                                
-                                    context.Farmers.Add(farmerProfile);
-                                    await context.SaveChangesAsync();
-                                    
-                                    // Add sample products for this farmer
-                                    var categories = new[] { "Vegetables", "Fruits", "Dairy", "Grains" };
-                                    var productNames = new[]
-                                    {
-                                        new[] { "Carrots", "Potatoes", "Lettuce", "Tomatoes" },
-                                        new[] { "Apples", "Oranges", "Strawberries", "Blueberries" },
-                                        new[] { "Milk", "Cheese", "Yogurt", "Butter" },
-                                        new[] { "Wheat", "Corn", "Barley", "Oats" }
-                                    };
-                                    
-                                    // Using the random instance declared above
-                                    
-                                    for (int c = 0; c < categories.Length; c++)
-                                    {
-                                        var category = categories[c];
-                                        var products = productNames[c];
-                                        
-                                        for (int p = 0; p < products.Length; p++)
-                                        {
-                                            if (random.Next(0, 2) == 0) // 50% chance to add this product
-                                                continue;
-                                                
-                                            var product = new Product
-                                            {
-                                                Name = products[p],
-                                                Category = category,
-                                                ProductionDate = DateTime.Now.AddDays(-random.Next(1, 30)),
-                                                Price = Math.Round((decimal)(random.NextDouble() * 200 + 50), 2), // South African Rands (ZAR)
-                                                Description = $"Fresh {products[p]} from {farmNames[i]}",
-                                                QuantityAvailable = random.Next(10, 100),
-                                                FarmerId = farmerProfile.FarmerId
-                                            };
-                                            
-                                            context.Products.Add(product);
-                                        }
-                                    }
-                                    
-                                    await context.SaveChangesAsync();
-                                }
-                            }
-                        }
+                        throw new InvalidOperationException($"Could not create the {role} role: {FormatErrors(roleResult)}");
                     }
                 }
             }
-            catch (Exception ex)
+
+            await EnsureUserAsync(userManager, AdminEmail, AdminPassword, "System", "Administrator", "Admin");
+            await EnsureUserAsync(userManager, EmployeeEmail, EmployeePassword, "Amahle", "Dlamini", "Employee");
+
+            if (!await context.Farmers.AnyAsync())
             {
-                // Log the exception but don't throw it to prevent application startup failure
-                Console.WriteLine($"Error seeding database: {ex.Message}");
+                var farmers = new[]
+                {
+                    new { Email = "john@farm.com", First = "John", Last = "Smith", Farm = "Smith Family Farm", Phone = "+27 82 555 0101", Address = "14 Fictional Ridge, Paarl" },
+                    new { Email = "sarah@greenfarm.com", First = "Sarah", Last = "Johnson", Farm = "Green Valley Farm", Phone = "+27 83 555 0142", Address = "8 Example Lane, Stellenbosch" },
+                    new { Email = "michael@organicfarm.com", First = "Michael", Last = "Brown", Farm = "Organic Harvest Farm", Phone = "+27 71 555 0190", Address = "22 Sample Road, Ceres" }
+                };
+
+                var catalogue = new (string Category, string Name, decimal Price, int Quantity)[]
+                {
+                    ("Vegetables", "Carrots", 18.50m, 40),
+                    ("Fruits", "Naartjies", 25.00m, 30),
+                    ("Dairy", "Amasi", 16.00m, 20),
+                    ("Grains", "Maize meal", 42.00m, 15)
+                };
+
+                for (var i = 0; i < farmers.Length; i++)
+                {
+                    var sample = farmers[i];
+                    var user = await EnsureUserAsync(userManager, sample.Email, FarmerPassword, sample.First, sample.Last, "Farmer");
+                    var profile = new Farmer
+                    {
+                        Name = $"{sample.First} {sample.Last}",
+                        FarmName = sample.Farm,
+                        Address = sample.Address,
+                        PhoneNumber = sample.Phone,
+                        Email = sample.Email,
+                        UserId = user.Id
+                    };
+                    context.Farmers.Add(profile);
+                    await context.SaveChangesAsync();
+
+                    // Fixed fictional catalogue so a fresh database always has products, including id 1.
+                    var item = catalogue[i % catalogue.Length];
+                    context.Products.Add(new Product
+                    {
+                        Name = item.Name,
+                        Category = item.Category,
+                        ProductionDate = new DateTime(2026, 3, 1).AddDays(i * 7),
+                        Price = item.Price,
+                        Description = $"Fictional {item.Name} from {sample.Farm}. Not a real listing.",
+                        QuantityAvailable = item.Quantity,
+                        FarmerId = profile.FarmerId
+                    });
+                    context.Products.Add(new Product
+                    {
+                        Name = "Green beans",
+                        Category = "Vegetables",
+                        ProductionDate = new DateTime(2026, 3, 15).AddDays(i),
+                        Price = 22.00m + i,
+                        Description = $"Fictional green beans from {sample.Farm}.",
+                        QuantityAvailable = 12 + i,
+                        FarmerId = profile.FarmerId
+                    });
+                    await context.SaveChangesAsync();
+                }
             }
         }
-        
-        // Helper method to generate realistic South African phone numbers
-        private static string GenerateSouthAfricanPhoneNumber(Random random)
+
+        private static async Task<ApplicationUser> EnsureUserAsync(
+            UserManager<ApplicationUser> userManager,
+            string email,
+            string password,
+            string firstName,
+            string lastName,
+            string role)
         {
-            // South African mobile prefixes
-            string[] mobilePrefixes = { "060", "061", "062", "063", "064", "065", "066", "067", "068", "071", "072", "073", "074", "076", "078", "079", "081", "082", "083", "084" };
-            
-            // Generate a random prefix
-            string prefix = mobilePrefixes[random.Next(mobilePrefixes.Length)];
-            
-            // Generate the remaining 7 digits
-            int firstPart = random.Next(100, 999); // 3 digits
-            int secondPart = random.Next(1000, 9999); // 4 digits
-            
-            // Format as +27 XX XXX XXXX (standard SA format with international code)
-            return $"+27 {prefix} {firstPart} {secondPart}";
+            var existing = await userManager.FindByEmailAsync(email);
+            if (existing != null)
+            {
+                if (!await userManager.IsInRoleAsync(existing, role))
+                {
+                    await userManager.AddToRoleAsync(existing, role);
+                }
+                return existing;
+            }
+
+            var user = new ApplicationUser
+            {
+                UserName = email,
+                Email = email,
+                EmailConfirmed = true,
+                FirstName = firstName,
+                LastName = lastName,
+                UserRole = role
+            };
+
+            var result = await userManager.CreateAsync(user, password);
+            if (!result.Succeeded)
+            {
+                throw new InvalidOperationException($"Could not create local user {email}: {FormatErrors(result)}");
+            }
+
+            var roleResult = await userManager.AddToRoleAsync(user, role);
+            if (!roleResult.Succeeded)
+            {
+                throw new InvalidOperationException($"Could not assign {role} to {email}: {FormatErrors(roleResult)}");
+            }
+
+            return user;
+        }
+
+        private static string FormatErrors(IdentityResult result)
+        {
+            return string.Join("; ", result.Errors.Select(error => error.Description));
         }
     }
 }

@@ -97,9 +97,15 @@ namespace ST10038937_prog7311_poe1.Areas.Identity.Pages.Account
             
             if (ModelState.IsValid)
             {
-                // Generate email based on role selection
-                string domainSuffix = string.Equals(Input.Role, "farmer", StringComparison.OrdinalIgnoreCase) ? "farmer.com" : "agrienergy.com";
-                string email = $"{Input.EmailUsername}@{domainSuffix}";
+                if (!string.IsNullOrWhiteSpace(Input.Role) &&
+                    !string.Equals(Input.Role, "Farmer", StringComparison.OrdinalIgnoreCase))
+                {
+                    ModelState.AddModelError(string.Empty, "Public registration is for farmers only. Employees and admins are invited by an administrator.");
+                    return Page();
+                }
+
+                Input.Role = "Farmer";
+                string email = $"{Input.EmailUsername}@farmer.com";
 
                 // Check if email already exists
                 var existingUser = await _userManager.FindByEmailAsync(email);
@@ -128,13 +134,12 @@ namespace ST10038937_prog7311_poe1.Areas.Identity.Pages.Account
                         _logger.LogInformation("User created a new account with password.");
                         await _auditService.LogActionAsync(user.Id, "Registration Success", $"Email: {email}, Role: {Input.Role}");
 
-                    // Add user to the role
-                    if (!await _roleManager.RoleExistsAsync(Input.Role))
+                    if (!await _roleManager.RoleExistsAsync("Farmer"))
                     {
-                        await _roleManager.CreateAsync(new IdentityRole(Input.Role));
+                        await _roleManager.CreateAsync(new IdentityRole("Farmer"));
                     }
                     
-                    await _userManager.AddToRoleAsync(user, Input.Role);
+                    await _userManager.AddToRoleAsync(user, "Farmer");
 
                     // If this is a farmer, create the farmer profile too
                     if (Input.Role == "Farmer")

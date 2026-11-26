@@ -1,0 +1,57 @@
+@model ST10038937_prog7311_poe1.Controllers.InviteStaffViewModel
+@{
+    ViewData["Title"] = "Invite staff";
+}
+
+<div class="aec-container">
+    <h1 class="aec-title">Invite staff</h1>
+    <p class="aec-lead">Employees and admins are assigned here. Farmers use the public registration form and cannot choose a staff role.</p>
+
+    @if (TempData["SuccessMessage"] is string message)
+    {
+        <div class="aec-alert aec-alert-info" role="status">@message</div>
+    }
+
+    <form asp-action="Invite" method="post" class="aec-form aec-card">
+        <div class="aec-card-body">
+            <div asp-validation-summary="ModelOnly" class="aec-validation" role="alert"></div>
+            <div class="aec-row aec-row-gap">
+                <div class="aec-col-12 aec-col-md-6 aec-form-group">
+                    <label asp-for="FirstName" class="aec-label"></label>
+                    <input asp-for="FirstName" class="aec-input" autocomplete="given-name" />
+                    <span asp-validation-for="FirstName" class="aec-validation"></span>
+                </div>
+                <div class="aec-col-12 aec-col-md-6 aec-form-group">
+                    <label asp-for="LastName" class="aec-label"></label>
+                    <input asp-for="LastName" class="aec-input" autocomplete="family-name" />
+                    <span asp-validation-for="LastName" class="aec-validation"></span>
+                </div>
+            </div>
+            <div class="aec-form-group">
+                <label asp-for="Email" class="aec-label"></label>
+                <input asp-for="Email" class="aec-input" autocomplete="off" placeholder="name@agrienergy.com" />
+                <span asp-validation-for="Email" class="aec-validation"></span>
+            </div>
+            <div class="aec-form-group">
+                <label asp-for="Password" class="aec-label"></label>
+                <input asp-for="Password" class="aec-input" autocomplete="new-password" />
+                <span asp-validation-for="Password" class="aec-validation"></span>
+            </div>
+            <div class="aec-form-group">
+                <label asp-for="Role" class="aec-label"></label>
+                <select asp-for="Role" class="aec-input">
+                    <option value="Employee">Employee</option>
+                    <option value="Admin">Admin</option>
+                </select>
+                <span asp-validation-for="Role" class="aec-validation"></span>
+            </div>
+            <div class="aec-form-actions">
+                <button type="submit" class="aec-btn aec-btn-primary">Create staff account</button>
+            </div>
+        </div>
+    </form>
+</div>
+
+@section Scripts {
+    <partial name="_ValidationScriptsPartial" />
+}

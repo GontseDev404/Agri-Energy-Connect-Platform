@@ -277,4 +277,14 @@ body {
 }
 .aec-card:focus-within {
   box-shadow: 0 0 0 3px var(--agri-gold);
-} 
+}
+
+.aec-link { color: var(--agri-green); text-decoration: none; font-weight: 600; }
+.aec-link:hover { text-decoration: underline; }
+.aec-mb-1 { margin-bottom: 0.25rem; }
+.aec-mr-2 { margin-right: 0.5rem; }
+.aec-mt-1 { margin-top: 0.25rem; }
+.aec-mx-auto { margin-left: auto; margin-right: auto; }
+.aec-table { width: 100%; border-collapse: collapse; }
+.aec-table th, .aec-table td { padding: 0.6rem 0.75rem; border-bottom: 1px solid #e0e0e0; text-align: left; }
+.aec-w-100 { width: 100%; } 
