@@ -10,7 +10,7 @@ namespace ST10038937_prog7311_poe1.Controllers.Api
 {
     [Route("api/[controller]")]
     [ApiController]
-    [Authorize(AuthenticationSchemes = "Bearer")]
+    [Authorize]
     public class ForumController : ControllerBase
     {
         private readonly ApplicationDbContext _context;
@@ -31,6 +31,7 @@ namespace ST10038937_prog7311_poe1.Controllers.Api
         }
 
         // GET: api/Forum
+        [AllowAnonymous]
         [HttpGet]
         public async Task<ActionResult<IEnumerable<ForumPostDto>>> GetForumPosts(
             [FromQuery] string? search,
@@ -69,9 +70,9 @@ namespace ST10038937_prog7311_poe1.Controllers.Api
                     ReplyCount = p.Replies?.Count ?? 0
                 });
 
-                Response.Headers.Add("X-Total-Count", totalCount.ToString());
-                Response.Headers.Add("X-Page", page.ToString());
-                Response.Headers.Add("X-Page-Size", pageSize.ToString());
+                Response.Headers.Append("X-Total-Count", totalCount.ToString());
+                Response.Headers.Append("X-Page", page.ToString());
+                Response.Headers.Append("X-Page-Size", pageSize.ToString());
 
                 return Ok(postDtos);
             }
@@ -83,6 +84,7 @@ namespace ST10038937_prog7311_poe1.Controllers.Api
         }
 
         // GET: api/Forum/5
+        [AllowAnonymous]
         [HttpGet("{id}")]
         public async Task<ActionResult<ForumPostDetailDto>> GetForumPost(int id)
         {
@@ -145,6 +147,7 @@ namespace ST10038937_prog7311_poe1.Controllers.Api
                 {
                     Title = createPostDto.Title,
                     Content = createPostDto.Content,
+                    UserId = user.Id,
                     User = user,
                     CreatedAt = DateTime.UtcNow
                 };
@@ -197,7 +200,7 @@ namespace ST10038937_prog7311_poe1.Controllers.Api
                     return Unauthorized();
                 }
 
-                if (!User.IsInRole("Admin") && post.User?.Id != user.Id)
+                if (!User.IsInRole("Admin") && !string.Equals(post.UserId, user.Id, StringComparison.Ordinal))
                 {
                     return Forbid();
                 }
@@ -241,7 +244,7 @@ namespace ST10038937_prog7311_poe1.Controllers.Api
                     return Unauthorized();
                 }
 
-                if (!User.IsInRole("Admin") && post.User?.Id != user.Id)
+                if (!User.IsInRole("Admin") && !string.Equals(post.UserId, user.Id, StringComparison.Ordinal))
                 {
                     return Forbid();
                 }
@@ -286,6 +289,7 @@ namespace ST10038937_prog7311_poe1.Controllers.Api
                 var reply = new PostReply
                 {
                     Content = createReplyDto.Content,
+                    UserId = user.Id,
                     User = user,
                     ForumPostId = id,
                     CreatedAt = DateTime.UtcNow
@@ -332,7 +336,7 @@ namespace ST10038937_prog7311_poe1.Controllers.Api
                     return Unauthorized();
                 }
 
-                if (!User.IsInRole("Admin") && reply.User?.Id != user.Id)
+                if (!User.IsInRole("Admin") && !string.Equals(reply.UserId, user.Id, StringComparison.Ordinal))
                 {
                     return Forbid();
                 }

@@ -1,4 +1,4 @@
-<?xml version="1.0" encoding="utf-8"?>
+<?xml version='1.0' encoding='utf-8'?>
 <root>
   <data name="Welcome" xml:space="preserve">
     <value>Welcome to Agri-Energy Connect!</value>
@@ -108,11 +108,7 @@
   <data name="Email" xml:space="preserve"><value>Email</value></data>
   <data name="PhoneNumber" xml:space="preserve"><value>Phone Number</value></data>
   <data name="FarmerActionsFor" xml:space="preserve"><value>Actions for</value></data>
-  <data name="ViewDetailsFor" xml:space="preserve"><value>View details for</value></data>
   <data name="NoFarmersFound" xml:space="preserve"><value>No farmers found.</value></data>
-  <data name="Forum" xml:space="preserve">
-    <value>Forum</value>
-  </data>
   <data name="Forum Post" xml:space="preserve">
     <value>Forum Post</value>
   </data>
@@ -157,9 +153,6 @@
   </data>
   <data name="Action" xml:space="preserve">
     <value>Action</value>
-  </data>
-  <data name="Details" xml:space="preserve">
-    <value>Details</value>
   </data>
   <data name="Search audit logs..." xml:space="preserve">
     <value>Search audit logs...</value>
@@ -299,9 +292,6 @@
   <data name="GetProducts" xml:space="preserve">
     <value>Get Products</value>
   </data>
-  <data name="CreateProduct" xml:space="preserve">
-    <value>Create Product</value>
-  </data>
   <data name="ForumExample" xml:space="preserve">
     <value>Forum API Examples</value>
   </data>
@@ -312,7 +302,7 @@
     <value>Add Reply</value>
   </data>
 
-  <!-- Notification System -->
+  
   <data name="Notifications" xml:space="preserve">
     <value>Notifications</value>
   </data>
@@ -330,9 +320,6 @@
   </data>
   <data name="MarkAsRead" xml:space="preserve">
     <value>Mark as Read</value>
-  </data>
-  <data name="Delete" xml:space="preserve">
-    <value>Delete</value>
   </data>
   <data name="Critical" xml:space="preserve">
     <value>Critical</value>

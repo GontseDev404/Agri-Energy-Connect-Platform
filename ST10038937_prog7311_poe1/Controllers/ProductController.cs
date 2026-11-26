@@ -31,36 +31,36 @@ namespace ST10038937_prog7311_poe1.Controllers
         }
 
         // GET: Product
-        public async Task<IActionResult> Index(int? farmerId, string category, DateTime? startDate, DateTime? endDate, string search)
+        public async Task<IActionResult> Index(int? farmerId, string? category, DateTime? startDate, DateTime? endDate, string? search)
         {
             var user = await _userManager.GetUserAsync(User);
+            var effectiveFarmerId = farmerId;
+
+            // A farmer's catalogue is their own, even if the query string names somebody else.
+            if (IsFarmerOnly())
+            {
+                if (user == null)
+                {
+                    return Forbid();
+                }
+                var owner = await _context.Farmers.AsNoTracking().FirstOrDefaultAsync(f => f.UserId == user.Id);
+                if (owner == null)
+                {
+                    return NotFound("Farmer profile not found");
+                }
+                effectiveFarmerId = owner.FarmerId;
+            }
             
             // Build a cache key based on all filter parameters and user role
-            string cacheKey = $"products_{farmerId}_{category}_{startDate}_{endDate}_{search}_{User.Identity?.Name}_{User.IsInRole("Farmer")}_{User.IsInRole("Employee")}";
-            if (!_cache.TryGetValue(cacheKey, out List<Product> products))
+            string cacheKey = $"products_{effectiveFarmerId}_{category}_{startDate}_{endDate}_{search}_{User.Identity?.Name}_{User.IsInRole("Farmer")}_{User.IsInRole("Employee")}_{User.IsInRole("Admin")}";
+            if (!_cache.TryGetValue(cacheKey, out List<Product>? products))
             {
                 // Create query
                 var productsQuery = _context.Products.Include(p => p.Farmer).AsNoTracking().AsQueryable();
                 
-                // Filter by farmer if specified
-                if (farmerId.HasValue)
+                if (effectiveFarmerId.HasValue)
                 {
-                    productsQuery = productsQuery.Where(p => p.FarmerId == farmerId);
-                }
-                // For farmers, only show their own products
-                else if (User.IsInRole("Farmer"))
-                {
-                    if (user == null)
-                    {
-                        return Forbid();
-                    }
-                    var farmer = await _context.Farmers.AsNoTracking().FirstOrDefaultAsync(f => f.UserId == user.Id);
-                    if (farmer == null)
-                    {
-                        return NotFound("Farmer profile not found");
-                    }
-                    
-                    productsQuery = productsQuery.Where(p => p.FarmerId == farmer.FarmerId);
+                    productsQuery = productsQuery.Where(p => p.FarmerId == effectiveFarmerId);
                 }
                 
                 // Apply category filter if specified
@@ -94,19 +94,19 @@ namespace ST10038937_prog7311_poe1.Controllers
             ViewBag.Categories = await _context.Products.AsNoTracking().Select(p => p.Category).Distinct().ToListAsync();
             
             // For employees, get farmers for filter dropdown
-            if (User.IsInRole("Employee"))
+            if (User.IsInRole("Employee") || User.IsInRole("Admin"))
             {
                 ViewBag.Farmers = new SelectList(await _context.Farmers.AsNoTracking().ToListAsync(), "FarmerId", "Name");
             }
             
             // Set filter values for the view
-            ViewBag.SelectedFarmerId = farmerId;
+            ViewBag.SelectedFarmerId = effectiveFarmerId;
             ViewBag.SelectedCategory = category;
             ViewBag.StartDate = startDate;
             ViewBag.EndDate = endDate;
             ViewBag.Search = search;
             
-            return View(products);
+            return View(products ?? new List<Product>());
         }
 
         // GET: Product/Details/5
@@ -126,17 +126,11 @@ namespace ST10038937_prog7311_poe1.Controllers
                 return NotFound();
             }
             
-            // Check if the user is authorized to view this product
-            if (User.IsInRole("Farmer"))
+            // Farmers only see their own products. Staff can review the catalogue.
+            if (IsFarmerOnly())
             {
                 var user = await _userManager.GetUserAsync(User);
-                if (user == null)
-                {
-                    return Forbid();
-                }
-                var farmer = await _context.Farmers.FirstOrDefaultAsync(f => f.UserId == user.Id);
-                
-                if (farmer == null || product.FarmerId != farmer.FarmerId)
+                if (user == null || !await CanManageStoredProductAsync(user, product))
                 {
                     return Forbid();
                 }
@@ -171,9 +165,9 @@ namespace ST10038937_prog7311_poe1.Controllers
         [HttpPost]
         [ValidateAntiForgeryToken]
         [Authorize(Roles = "Farmer,Admin")]
-        public async Task<IActionResult> Create([Bind("Name,Category,ProductionDate,Price,Description,QuantityAvailable,FarmerId")] Product product)
+        public async Task<IActionResult> Create([Bind("Name,Category,ProductionDate,Price,Description,QuantityAvailable")] Product product)
         {
-            // Verify the farmer is adding a product to their own profile
+            // Ownership comes from the signed-in farmer. A posted farmer id is ignored.
             var user = await _userManager.GetUserAsync(User);
             if (user == null)
             {
@@ -181,10 +175,12 @@ namespace ST10038937_prog7311_poe1.Controllers
             }
             var farmer = await _context.Farmers.FirstOrDefaultAsync(f => f.UserId == user.Id);
             
-            if (farmer == null || product.FarmerId != farmer.FarmerId)
+            if (farmer == null)
             {
                 return Forbid();
             }
+
+            product.FarmerId = farmer.FarmerId;
             
             if (ModelState.IsValid)
             {
@@ -217,21 +213,15 @@ namespace ST10038937_prog7311_poe1.Controllers
                 return NotFound();
             }
             
-            // Verify the farmer is editing their own product
             var user = await _userManager.GetUserAsync(User);
-            if (user == null)
+            if (user == null || !await CanManageStoredProductAsync(user, product))
             {
                 return Forbid();
             }
-            var farmer = await _context.Farmers.FirstOrDefaultAsync(f => f.UserId == user.Id);
-            
-            if (farmer == null || product.FarmerId != farmer.FarmerId)
-            {
-                return Forbid();
-            }
-            
-            ViewBag.FarmerId = farmer.FarmerId;
-            ViewBag.FarmerName = farmer.Name;
+
+            var owner = await _context.Farmers.AsNoTracking().FirstOrDefaultAsync(f => f.FarmerId == product.FarmerId);
+            ViewBag.FarmerId = product.FarmerId;
+            ViewBag.FarmerName = owner?.Name;
             
             return View(product);
         }
@@ -240,50 +230,48 @@ namespace ST10038937_prog7311_poe1.Controllers
         [HttpPost]
         [ValidateAntiForgeryToken]
         [Authorize(Roles = "Farmer,Admin")]
-        public async Task<IActionResult> Edit(int id, [Bind("ProductId,Name,Category,ProductionDate,Price,Description,QuantityAvailable,FarmerId")] Product product)
+        public async Task<IActionResult> Edit(int id, [Bind("ProductId,Name,Category,ProductionDate,Price,Description,QuantityAvailable")] Product product)
         {
             if (id != product.ProductId)
             {
                 return NotFound();
             }
+
+            var existing = await _context.Products.FirstOrDefaultAsync(p => p.ProductId == id);
+            if (existing == null)
+            {
+                return NotFound();
+            }
             
-            // Verify the farmer is editing their own product
+            // Compare the stored owner with the signed-in user. A posted farmer id cannot take over a listing.
             var user = await _userManager.GetUserAsync(User);
             if (user == null)
             {
                 return Forbid();
             }
-            var farmer = await _context.Farmers.FirstOrDefaultAsync(f => f.UserId == user.Id);
-            
-            if (farmer == null || product.FarmerId != farmer.FarmerId)
+            if (!await CanManageStoredProductAsync(user, existing))
             {
                 return Forbid();
             }
 
             if (ModelState.IsValid)
             {
-                try
-                {
-                                        _context.Update(product);
-                    await _context.SaveChangesAsync();
-                    await _auditService.LogActionAsync(user.Id, "Edit Product", $"Product ID: {product.ProductId}, Name: {product.Name}");
-                }
-                catch (DbUpdateConcurrencyException)
-                {
-                    if (!ProductExists(product.ProductId))
-                    {
-                        return NotFound();
-                    }
-                    else
-                    {
-                        throw;
-                    }
-                }
+                existing.Name = product.Name;
+                existing.Category = product.Category;
+                existing.ProductionDate = product.ProductionDate;
+                existing.Price = product.Price;
+                existing.Description = product.Description;
+                existing.QuantityAvailable = product.QuantityAvailable;
+
+                await _context.SaveChangesAsync();
+                await _auditService.LogActionAsync(user.Id, "Edit Product", $"Product ID: {existing.ProductId}, Name: {existing.Name}");
                 return RedirectToAction(nameof(Index));
             }
-            
-            ViewBag.FarmerId = farmer.FarmerId;
-            ViewBag.FarmerName = farmer.Name;
+
+            var owner = await _context.Farmers.AsNoTracking().FirstOrDefaultAsync(f => f.FarmerId == existing.FarmerId);
+            ViewBag.FarmerId = existing.FarmerId;
+            ViewBag.FarmerName = owner?.Name;
+            product.FarmerId = existing.FarmerId;
             
             return View(product);
         }
@@ -306,15 +294,8 @@ namespace ST10038937_prog7311_poe1.Controllers
                 return NotFound();
             }
             
-            // Verify the farmer is deleting their own product
             var user = await _userManager.GetUserAsync(User);
-            if (user == null)
-            {
-                return Forbid();
-            }
-            var farmer = await _context.Farmers.FirstOrDefaultAsync(f => f.UserId == user.Id);
-            
-            if (farmer == null || product.FarmerId != farmer.FarmerId)
+            if (user == null || !await CanManageStoredProductAsync(user, product))
             {
                 return Forbid();
             }
@@ -332,15 +313,8 @@ namespace ST10038937_prog7311_poe1.Controllers
             
             if (product != null)
             {
-                // Verify the farmer is deleting their own product
                 var user = await _userManager.GetUserAsync(User);
-                if (user == null)
-                {
-                    return Forbid();
-                }
-                var farmer = await _context.Farmers.FirstOrDefaultAsync(f => f.UserId == user.Id);
-                
-                if (farmer == null || product.FarmerId != farmer.FarmerId)
+                if (user == null || !await CanManageStoredProductAsync(user, product))
                 {
                     return Forbid();
                 }
@@ -358,6 +332,22 @@ namespace ST10038937_prog7311_poe1.Controllers
         private bool ProductExists(int id)
         {
             return _context.Products.Any(e => e.ProductId == id);
+        }
+
+        private bool IsFarmerOnly()
+        {
+            return User.IsInRole("Farmer") && !User.IsInRole("Admin") && !User.IsInRole("Employee");
+        }
+
+        private async Task<bool> CanManageStoredProductAsync(ApplicationUser user, Product existing)
+        {
+            if (User.IsInRole("Admin"))
+            {
+                return true;
+            }
+
+            var farmer = await _context.Farmers.AsNoTracking().FirstOrDefaultAsync(f => f.UserId == user.Id);
+            return farmer != null && existing.FarmerId == farmer.FarmerId;
         }
     }
 }

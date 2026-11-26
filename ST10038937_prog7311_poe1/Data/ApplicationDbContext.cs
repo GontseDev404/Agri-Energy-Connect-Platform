@@ -62,6 +62,12 @@ public class ApplicationDbContext : IdentityDbContext<ApplicationUser>
             .HasIndex(p => new { p.Category, p.ProductionDate });
 
         builder.Entity<ForumPost>()
+            .HasOne(p => p.User)
+            .WithMany()
+            .HasForeignKey(p => p.UserId)
+            .OnDelete(DeleteBehavior.Cascade);
+
+        builder.Entity<ForumPost>()
             .HasIndex(p => p.CreatedAt);
 
         builder.Entity<PostReply>()

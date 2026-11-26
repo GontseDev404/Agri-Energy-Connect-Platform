@@ -1,6 +1,6 @@
-<?xml version="1.0" encoding="utf-8"?>
+<?xml version='1.0' encoding='utf-8'?>
 <root>
-  <!-- Shared -->
+  
   <data name="Welcome" xml:space="preserve">
     <value>Siyakwamukela ku-Agri-Energy Connect!</value>
   </data>
@@ -33,7 +33,7 @@
     <value>Ulimi</value>
   </data>
 
-  <!-- About Page -->
+  
   <data name="AboutAgriEnergyConnect" xml:space="preserve">
     <value>Mayelana ne-Agri-Energy Connect</value>
   </data>
@@ -261,7 +261,6 @@
   <data name="Email" xml:space="preserve"><value>I-imeyili</value></data>
   <data name="PhoneNumber" xml:space="preserve"><value>Inombolo Yocingo</value></data>
   <data name="FarmerActionsFor" xml:space="preserve"><value>Izenzo zika</value></data>
-  <data name="ViewDetailsFor" xml:space="preserve"><value>Buka imininingwane ka</value></data>
   <data name="NoFarmersFound" xml:space="preserve"><value>Abalimi abatholakele.</value></data>
   <data name="Are you sure you want to delete this farmer?" xml:space="preserve">
     <value>Uqinisekile ukuthi ufuna ukususa lo mlimi?</value>
@@ -281,9 +280,6 @@
   <data name="Back to List" xml:space="preserve">
     <value>Buyela Emgqeni</value>
   </data>
-  <data name="Category" xml:space="preserve">
-    <value>Isigaba</value>
-  </data>
   <data name="Create" xml:space="preserve">
     <value>Dala</value>
   </data>
@@ -298,9 +294,6 @@
   </data>
   <data name="Create Product" xml:space="preserve">
     <value>Dala Umkhiqizo</value>
-  </data>
-  <data name="Delete" xml:space="preserve">
-    <value>Susa</value>
   </data>
   <data name="Delete Farmer" xml:space="preserve">
     <value>Susa Umlimi</value>
@@ -317,9 +310,6 @@
   <data name="Description" xml:space="preserve">
     <value>Incazelo</value>
   </data>
-  <data name="Edit" xml:space="preserve">
-    <value>Hlela</value>
-  </data>
   <data name="Edit Farmer" xml:space="preserve">
     <value>Hlela Umlimi</value>
   </data>
@@ -329,14 +319,8 @@
   <data name="Edit Product" xml:space="preserve">
     <value>Hlela Umkhiqizo</value>
   </data>
-  <data name="Email" xml:space="preserve">
-    <value>I-imeyili</value>
-  </data>
   <data name="Employee Dashboard" xml:space="preserve">
     <value>I-Dashboard Yomsebenzi</value>
-  </data>
-  <data name="Farmer" xml:space="preserve">
-    <value>Umlimi</value>
   </data>
   <data name="Farmer Dashboard" xml:space="preserve">
     <value>I-Dashboard Yomlimi</value>
@@ -350,9 +334,6 @@
   <data name="Farm Name" xml:space="preserve">
     <value>Igama Lasepulazini</value>
   </data>
-  <data name="Forum" xml:space="preserve">
-    <value>Iforamu</value>
-  </data>
   <data name="Forum Post" xml:space="preserve">
     <value>I-Posti Yeforamu</value>
   </data>
@@ -361,9 +342,6 @@
   </data>
   <data name="Home" xml:space="preserve">
     <value>Ekhaya</value>
-  </data>
-  <data name="Login" xml:space="preserve">
-    <value>Ngena</value>
   </data>
   <data name="Logout" xml:space="preserve">
     <value>Phuma</value>
@@ -374,9 +352,6 @@
   <data name="Phone" xml:space="preserve">
     <value>Ucingo</value>
   </data>
-  <data name="Price" xml:space="preserve">
-    <value>Intengo</value>
-  </data>
   <data name="Privacy" xml:space="preserve">
     <value>Ubumfihlo</value>
   </data>
@@ -386,9 +361,6 @@
   <data name="Product Details" xml:space="preserve">
     <value>Imininingwane Yomkhiqizo</value>
   </data>
-  <data name="Products" xml:space="preserve">
-    <value>Imikhiqizo</value>
-  </data>
   <data name="Register" xml:space="preserve">
     <value>Bhalisa</value>
   </data>
@@ -397,9 +369,6 @@
   </data>
   <data name="Save" xml:space="preserve">
     <value>Londoloza</value>
-  </data>
-  <data name="Search" xml:space="preserve">
-    <value>Sesha</value>
   </data>
   <data name="Title" xml:space="preserve">
     <value>Isihloko</value>
@@ -436,8 +405,6 @@
   <data name="ForumPostReplyProductActionsFor" xml:space="preserve"><value>Izenzo zomkhiqizo</value></data>
   <data name="ForumPostReplyViewDetailsFor" xml:space="preserve"><value>Buka imininingwane ye</value></data>
   <data name="ForumPostReplyDetails" xml:space="preserve"><value>Imininingwane</value></data>
-  <data name="ForumPostReplyEdit" xml:space="preserve"><value>Hlela Umkhiqizo</value></data>
-  <data name="ForumPostReplyDelete" xml:space="preserve"><value>Susa Umkhiqizo</value></data>
   <data name="ForumPostReplyNoProductsFound" xml:space="preserve"><value>Ayikho imikhiqizo etholakele.</value></data>
   <data name="ForumPostReplyAddFirstProduct" xml:space="preserve"><value>Chofoza 'Engeza Umkhiqizo Omusha' ukuze ungeze umkhiqizo wakho wokuqala.</value></data>
   <data name="ForumPostReplyTryChangingFilter" xml:space="preserve"><value>Zama ukushintsha izihlungi zakho.</value></data>
@@ -458,25 +425,17 @@
   <data name="ForumPostReplyQuantityAvailablePlaceholder" xml:space="preserve"><value>isb., 100</value></data>
   <data name="ForumPostReplySubmitAndCreateProduct" xml:space="preserve"><value>Thumela futhi engeza umkhiqizo omusha</value></data>
   <data name="ForumPostReplyCreateProduct" xml:space="preserve"><value>Engeza Umkhiqizo</value></data>
-  <data name="ForumPostReplyBackToProductList" xml:space="preserve"><value>Buyela Ohlwini Lwemikhiqizo</value></data>
   <data name="ForumPostReplyFarmInformation" xml:space="preserve"><value>Ulwazi Lwepulazi</value></data>
   <data name="ForumPostReplyFarm" xml:space="preserve"><value>Ipulazi</value></data>
   <data name="ForumPostReplyFarmInformationHelpText" xml:space="preserve"><value>Lo mkhiqizo uzoxhunyaniswa obala nephrofayela yakho yepulazi.</value></data>
   <data name="ForumPostReplyEditProductTitle" xml:space="preserve"><value>Hlela Umkhiqizo</value></data>
   <data name="ForumPostReplyEditProductInformation" xml:space="preserve"><value>Hlela Ulwazi Lomkhiqizo</value></data>
-  <data name="ForumPostReplySaveProductChanges" xml:space="preserve"><value>Londoloza izinguquko kumkhiqizo</value></data>
-  <data name="ForumPostReplySaveChanges" xml:space="preserve"><value>Londoloza Izinguquko</value></data>
   <data name="ForumPostReplyProductDetailsTitle" xml:space="preserve"><value>Imininingwane Yomkhiqizo</value></data>
   <data name="ForumPostReplyProductDetails" xml:space="preserve"><value>Imininingwane Yomkhiqizo</value></data>
   <data name="ForumPostReplyUnits" xml:space="preserve"><value>amayunithi</value></data>
   <data name="ForumPostReplyDeleteProductTitle" xml:space="preserve"><value>Susa Umkhiqizo</value></data>
-  <data name="ForumPostReplyWarning" xml:space="preserve"><value>Isixwayiso!</value></data>
   <data name="ForumPostReplyDeleteProductWarning" xml:space="preserve"><value>Uqinisekile ukuthi ufuna ukususa lo mkhiqizo unomphela? Lesi senzo asikwazi ukubuyiselwa emuva.</value></data>
-  <data name="ForumPostReplyConfirmDeletion" xml:space="preserve"><value>Qinisekisa Ukususwa kuka</value></data>
-  <data name="ForumPostReplyCancelAndReturn" xml:space="preserve"><value>Khansela futhi ubuyele ohlwini lwemikhiqizo</value></data>
-  <data name="ForumPostReplyCancel" xml:space="preserve"><value>Khansela</value></data>
   <data name="ForumPostReplyConfirmPermanentDeletion" xml:space="preserve"><value>Qinisekisa ukususwa unomphela komkhiqizo</value></data>
-  <data name="ForumPostReplyDeletePermanently" xml:space="preserve"><value>Susa Unomphela</value></data>
   <data name="ForumPostReplyFarmersTitle" xml:space="preserve"><value>Abalimi</value></data>
   <data name="ForumPostReplyAddNewFarmer" xml:space="preserve"><value>Engeza Umlimi Omusha</value></data>
   <data name="ForumPostReplyRegisterNewFarmerProfile" xml:space="preserve"><value>Bhalisa iphrofayela yomlimi omusha</value></data>
@@ -489,7 +448,6 @@
   <data name="ForumPostReplyEmail" xml:space="preserve"><value>I-imeyili</value></data>
   <data name="ForumPostReplyPhoneNumber" xml:space="preserve"><value>Inombolo Yocingo</value></data>
   <data name="ForumPostReplyFarmerActionsFor" xml:space="preserve"><value>Izenzo zika</value></data>
-  <data name="ForumPostReplyViewDetailsFor" xml:space="preserve"><value>Buka imininingwane ka</value></data>
   <data name="ForumPostReplyNoFarmersFound" xml:space="preserve"><value>Abalimi abatholakele.</value></data>
   <data name="ForumPostReplyAre you sure you want to delete this farmer?" xml:space="preserve">
     <value>Uqinisekile ukuthi ufuna ukususa lo mlimi?</value>
@@ -527,9 +485,6 @@
   <data name="ForumPostReplyCreate Product" xml:space="preserve">
     <value>Dala Umkhiqizo</value>
   </data>
-  <data name="ForumPostReplyDelete" xml:space="preserve">
-    <value>Susa</value>
-  </data>
   <data name="ForumPostReplyDelete Farmer" xml:space="preserve">
     <value>Susa Umlimi</value>
   </data>
@@ -545,9 +500,6 @@
   <data name="ForumPostReplyDescription" xml:space="preserve">
     <value>Incazelo</value>
   </data>
-  <data name="ForumPostReplyEdit" xml:space="preserve">
-    <value>Hlela</value>
-  </data>
   <data name="ForumPostReplyEdit Farmer" xml:space="preserve">
     <value>Hlela Umlimi</value>
   </data>
@@ -556,9 +508,6 @@
   </data>
   <data name="ForumPostReplyEdit Product" xml:space="preserve">
     <value>Hlela Umkhiqizo</value>
-  </data>
-  <data name="ForumPostReplyEmail" xml:space="preserve">
-    <value>I-imeyili</value>
   </data>
   <data name="ForumPostReplyEmployee Dashboard" xml:space="preserve">
     <value>I-Dashboard Yomsebenzi</value>
@@ -602,9 +551,6 @@
   <data name="ForumPostReplyPhone" xml:space="preserve">
     <value>Ucingo</value>
   </data>
-  <data name="ForumPostReplyPrice" xml:space="preserve">
-    <value>Intengo</value>
-  </data>
   <data name="ForumPostReplyPrivacy" xml:space="preserve">
     <value>Ubumfihlo</value>
   </data>
@@ -636,7 +582,7 @@
     <value>Siyakwamukela ku-Agri-Energy Connect Platform</value>
   </data>
 
-  <!-- Notification System -->
+  
   <data name="Notifications" xml:space="preserve">
     <value>Izaziso</value>
   </data>
@@ -654,9 +600,6 @@
   </data>
   <data name="MarkAsRead" xml:space="preserve">
     <value>Phawula Njengokufundile</value>
-  </data>
-  <data name="Delete" xml:space="preserve">
-    <value>Susa</value>
   </data>
   <data name="Critical" xml:space="preserve">
     <value>Kubucayi</value>

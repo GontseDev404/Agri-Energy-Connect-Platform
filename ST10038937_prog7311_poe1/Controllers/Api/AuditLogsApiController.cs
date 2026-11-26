@@ -8,7 +8,7 @@ namespace ST10038937_prog7311_poe1.Controllers.Api
 {
     [Route("api/[controller]")]
     [ApiController]
-    [Authorize(AuthenticationSchemes = "Bearer", Roles = "Admin,Employee")]
+    [Authorize(Roles = "Admin,Employee")]
     public class AuditLogsController : ControllerBase
     {
         private readonly ApplicationDbContext _context;
@@ -68,15 +68,15 @@ namespace ST10038937_prog7311_poe1.Controllers.Api
                 var auditLogDtos = auditLogs.Select(a => new AuditLogDto
                 {
                     Id = a.Id,
-                    UserId = a.UserId,
-                    Action = a.Action,
+                    UserId = a.UserId ?? string.Empty,
+                    Action = a.Action ?? string.Empty,
                     Details = a.Details,
                     Timestamp = a.Timestamp
                 });
 
-                Response.Headers.Add("X-Total-Count", totalCount.ToString());
-                Response.Headers.Add("X-Page", page.ToString());
-                Response.Headers.Add("X-Page-Size", pageSize.ToString());
+                Response.Headers.Append("X-Total-Count", totalCount.ToString());
+                Response.Headers.Append("X-Page", page.ToString());
+                Response.Headers.Append("X-Page-Size", pageSize.ToString());
 
                 return Ok(auditLogDtos);
             }
@@ -103,8 +103,8 @@ namespace ST10038937_prog7311_poe1.Controllers.Api
                 var auditLogDto = new AuditLogDto
                 {
                     Id = auditLog.Id,
-                    UserId = auditLog.UserId,
-                    Action = auditLog.Action,
+                    UserId = auditLog.UserId ?? string.Empty,
+                    Action = auditLog.Action ?? string.Empty,
                     Details = auditLog.Details,
                     Timestamp = auditLog.Timestamp
                 };
@@ -203,7 +203,7 @@ namespace ST10038937_prog7311_poe1.Controllers.Api
                     TotalLogs = totalLogs,
                     UniqueUsers = uniqueUsers,
                     TopActions = topActions.Select(x => new ActionCountDto { Action = x.Action, Count = x.Count }).ToList(),
-                    TopUsers = topUsers.Select(x => new UserCountDto { UserId = x.UserId, Count = x.Count }).ToList()
+                    TopUsers = topUsers.Select(x => new UserCountDto { UserId = x.UserId ?? string.Empty, Count = x.Count }).ToList()
                 };
 
                 return Ok(statistics);

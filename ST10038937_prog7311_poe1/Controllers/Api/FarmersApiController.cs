@@ -10,7 +10,7 @@ namespace ST10038937_prog7311_poe1.Controllers.Api
 {
     [Route("api/[controller]")]
     [ApiController]
-    [Authorize(AuthenticationSchemes = "Bearer", Roles = "Admin,Employee")]
+    [Authorize(Roles = "Admin,Employee")]
     public class FarmersController : ControllerBase
     {
         private readonly ApplicationDbContext _context;
@@ -31,6 +31,7 @@ namespace ST10038937_prog7311_poe1.Controllers.Api
         }
 
         // GET: api/Farmers
+        [AllowAnonymous]
         [HttpGet]
         public async Task<ActionResult<IEnumerable<FarmerDto>>> GetFarmers(
             [FromQuery] string? search,
@@ -72,9 +73,9 @@ namespace ST10038937_prog7311_poe1.Controllers.Api
                     UserId = f.UserId
                 });
 
-                Response.Headers.Add("X-Total-Count", totalCount.ToString());
-                Response.Headers.Add("X-Page", page.ToString());
-                Response.Headers.Add("X-Page-Size", pageSize.ToString());
+                Response.Headers.Append("X-Total-Count", totalCount.ToString());
+                Response.Headers.Append("X-Page", page.ToString());
+                Response.Headers.Append("X-Page-Size", pageSize.ToString());
 
                 return Ok(farmerDtos);
             }
@@ -86,6 +87,7 @@ namespace ST10038937_prog7311_poe1.Controllers.Api
         }
 
         // GET: api/Farmers/5
+        [AllowAnonymous]
         [HttpGet("{id}")]
         public async Task<ActionResult<FarmerDetailDto>> GetFarmer(int id)
         {
@@ -145,6 +147,11 @@ namespace ST10038937_prog7311_poe1.Controllers.Api
                 if (user == null)
                 {
                     return BadRequest(new { message = "User account not found for this email" });
+                }
+
+                if (!await _userManager.IsInRoleAsync(user, "Farmer"))
+                {
+                    return BadRequest(new { message = "A farmer profile can only be linked to a farmer account." });
                 }
 
                 // Check if farmer already exists for this user
@@ -265,6 +272,7 @@ namespace ST10038937_prog7311_poe1.Controllers.Api
         }
 
         // GET: api/Farmers/5/products
+        [AllowAnonymous]
         [HttpGet("{id}/products")]
         public async Task<ActionResult<IEnumerable<ProductDto>>> GetFarmerProducts(int id)
         {

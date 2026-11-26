@@ -11,7 +11,7 @@ namespace ST10038937_prog7311_poe1.Controllers.Api
 {
     [Route("api/[controller]")]
     [ApiController]
-    [Authorize(AuthenticationSchemes = "Bearer")]
+    [Authorize]
     public class ProductsController : ControllerBase
     {
         private readonly ApplicationDbContext _context;
@@ -32,6 +32,7 @@ namespace ST10038937_prog7311_poe1.Controllers.Api
         }
 
         // GET: api/Products
+        [AllowAnonymous]
         [HttpGet]
         public async Task<ActionResult<IEnumerable<ProductDto>>> GetProducts(
             [FromQuery] string? search, 
@@ -59,21 +60,23 @@ namespace ST10038937_prog7311_poe1.Controllers.Api
                     query = query.Where(p => p.Category == category);
                 }
 
-                // Apply farmer filter
-                if (farmerId.HasValue)
-                {
-                    query = query.Where(p => p.FarmerId == farmerId.Value);
-                }
-
-                // Apply role-based filtering
-                if (User.IsInRole("Farmer"))
+                if (IsFarmerOnly())
                 {
                     var user = await _userManager.GetUserAsync(User);
-                    var farmer = await _context.Farmers.FirstOrDefaultAsync(f => f.UserId == user.Id);
-                    if (farmer != null)
+                    if (user == null)
                     {
-                        query = query.Where(p => p.FarmerId == farmer.FarmerId);
+                        return Unauthorized();
                     }
+                    var farmer = await _context.Farmers.FirstOrDefaultAsync(f => f.UserId == user.Id);
+                    if (farmer == null)
+                    {
+                        return Forbid();
+                    }
+                    query = query.Where(p => p.FarmerId == farmer.FarmerId);
+                }
+                else if (farmerId.HasValue)
+                {
+                    query = query.Where(p => p.FarmerId == farmerId.Value);
                 }
 
                 // Apply pagination
@@ -97,9 +100,9 @@ namespace ST10038937_prog7311_poe1.Controllers.Api
                     FarmerId = p.FarmerId
                 });
 
-                Response.Headers.Add("X-Total-Count", totalCount.ToString());
-                Response.Headers.Add("X-Page", page.ToString());
-                Response.Headers.Add("X-Page-Size", pageSize.ToString());
+                Response.Headers.Append("X-Total-Count", totalCount.ToString());
+                Response.Headers.Append("X-Page", page.ToString());
+                Response.Headers.Append("X-Page-Size", pageSize.ToString());
 
                 return Ok(productDtos);
             }
@@ -111,6 +114,7 @@ namespace ST10038937_prog7311_poe1.Controllers.Api
         }
 
         // GET: api/Products/5
+        [AllowAnonymous]
         [HttpGet("{id}")]
         public async Task<ActionResult<ProductDto>> GetProduct(int id)
         {
@@ -125,10 +129,13 @@ namespace ST10038937_prog7311_poe1.Controllers.Api
                     return NotFound(new { message = "Product not found" });
                 }
 
-                // Check if user has access to this product
-                if (User.IsInRole("Farmer"))
+                if (IsFarmerOnly())
                 {
                     var user = await _userManager.GetUserAsync(User);
+                    if (user == null)
+                    {
+                        return Unauthorized();
+                    }
                     var farmer = await _context.Farmers.FirstOrDefaultAsync(f => f.UserId == user.Id);
                     if (farmer == null || product.FarmerId != farmer.FarmerId)
                     {
@@ -174,8 +181,12 @@ namespace ST10038937_prog7311_poe1.Controllers.Api
                 {
                     return Unauthorized();
                 }
+                if (!User.IsInRole("Farmer"))
+                {
+                    return Forbid();
+                }
 
-                // Get farmer profile
+                // Get farmer profile. The new product always belongs to this account.
                 var farmer = await _context.Farmers.FirstOrDefaultAsync(f => f.UserId == user.Id);
                 if (farmer == null)
                 {
@@ -237,18 +248,13 @@ namespace ST10038937_prog7311_poe1.Controllers.Api
                     return NotFound(new { message = "Product not found" });
                 }
 
-                // Check if user has access to this product
-                if (User.IsInRole("Farmer"))
+                var access = await CanModifyProductAsync(product);
+                if (access != null)
                 {
-                    var user = await _userManager.GetUserAsync(User);
-                    var farmer = await _context.Farmers.FirstOrDefaultAsync(f => f.UserId == user.Id);
-                    if (farmer == null || product.FarmerId != farmer.FarmerId)
-                    {
-                        return Forbid();
-                    }
+                    return access;
                 }
 
-                // Update product properties
+                // Update product properties. FarmerId is not taken from the request.
                 product.Name = updateProductDto.Name ?? product.Name;
                 product.Description = updateProductDto.Description ?? product.Description;
                 product.Category = updateProductDto.Category ?? product.Category;
@@ -285,15 +291,10 @@ namespace ST10038937_prog7311_poe1.Controllers.Api
                     return NotFound(new { message = "Product not found" });
                 }
 
-                // Check if user has access to this product
-                if (User.IsInRole("Farmer"))
+                var access = await CanModifyProductAsync(product);
+                if (access != null)
                 {
-                    var user = await _userManager.GetUserAsync(User);
-                    var farmer = await _context.Farmers.FirstOrDefaultAsync(f => f.UserId == user.Id);
-                    if (farmer == null || product.FarmerId != farmer.FarmerId)
-                    {
-                        return Forbid();
-                    }
+                    return access;
                 }
 
                 _context.Products.Remove(product);
@@ -312,6 +313,7 @@ namespace ST10038937_prog7311_poe1.Controllers.Api
         }
 
         // GET: api/Products/categories
+        [AllowAnonymous]
         [HttpGet("categories")]
         public async Task<ActionResult<IEnumerable<string>>> GetCategories()
         {
@@ -330,6 +332,38 @@ namespace ST10038937_prog7311_poe1.Controllers.Api
                 _logger.LogError(ex, "Error retrieving categories");
                 return StatusCode(500, new { message = "An error occurred while retrieving categories" });
             }
+        }
+
+        private bool IsFarmerOnly()
+        {
+            return User.IsInRole("Farmer") && !User.IsInRole("Admin") && !User.IsInRole("Employee");
+        }
+
+        private async Task<IActionResult?> CanModifyProductAsync(Product product)
+        {
+            var user = await _userManager.GetUserAsync(User);
+            if (user == null)
+            {
+                return Unauthorized();
+            }
+
+            if (User.IsInRole("Admin") || User.IsInRole("Employee"))
+            {
+                return null;
+            }
+
+            if (!User.IsInRole("Farmer"))
+            {
+                return Forbid();
+            }
+
+            var farmer = await _context.Farmers.FirstOrDefaultAsync(f => f.UserId == user.Id);
+            if (farmer == null || product.FarmerId != farmer.FarmerId)
+            {
+                return Forbid();
+            }
+
+            return null;
         }
     }
 

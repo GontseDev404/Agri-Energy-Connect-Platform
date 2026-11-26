@@ -27,10 +27,10 @@ namespace ST10038937_prog7311_poe1.Controllers
         }
 
         // GET: Farmer
-        public async Task<IActionResult> Index(string search)
+        public async Task<IActionResult> Index(string? search)
         {
             string cacheKey = $"farmers_{search}";
-            if (!_cache.TryGetValue(cacheKey, out List<Farmer> farmers))
+            if (!_cache.TryGetValue(cacheKey, out List<Farmer>? farmers))
             {
                 var farmersQuery = _context.Farmers.AsNoTracking().AsQueryable();
                 if (!string.IsNullOrWhiteSpace(search))
@@ -142,52 +142,50 @@ namespace ST10038937_prog7311_poe1.Controllers
         // POST: Farmer/Edit/5
         [HttpPost]
         [ValidateAntiForgeryToken]
-        public async Task<IActionResult> Edit(int id, [Bind("FarmerId,Name,FarmName,Address,PhoneNumber,Email,UserId")] Farmer farmer)
+        public async Task<IActionResult> Edit(int id, [Bind("FarmerId,Name,FarmName,Address,PhoneNumber,Email")] Farmer input)
         {
-            if (id != farmer.FarmerId)
+            if (id != input.FarmerId)
+            {
+                return NotFound();
+            }
+
+            var farmer = await _context.Farmers.FirstOrDefaultAsync(f => f.FarmerId == id);
+            if (farmer == null)
             {
                 return NotFound();
             }
 
             if (ModelState.IsValid)
             {
-                try
-                {
-                    _context.Update(farmer);
-                    await _context.SaveChangesAsync();
-                    
-                    // Update the associated user account
-                    var user = await _userManager.FindByIdAsync(farmer.UserId);
-                    if (user != null)
-                    {
-                        user.Email = farmer.Email;
-                        user.UserName = farmer.Email;
-                        user.FirstName = farmer.Name.Split(' ')[0];
-                        user.LastName = farmer.Name.Contains(' ') ? farmer.Name.Substring(farmer.Name.IndexOf(' ') + 1) : "";
-                        
-                                                await _userManager.UpdateAsync(user);
-                    }
+                // Keep the account link that was stored. A posted user id cannot reassign the profile.
+                farmer.Name = input.Name;
+                farmer.FarmName = input.FarmName;
+                farmer.Address = input.Address;
+                farmer.PhoneNumber = input.PhoneNumber;
+                farmer.Email = input.Email;
 
-                    // Audit log
-                    var currentUser = await _userManager.GetUserAsync(User);
-                    if (currentUser != null) {
-                        await _auditService.LogActionAsync(currentUser.Id, "Edit Farmer", $"Farmer ID: {farmer.FarmerId}, Name: {farmer.Name}");
-                    }
-                }
-                catch (DbUpdateConcurrencyException)
+                var user = await _userManager.FindByIdAsync(farmer.UserId);
+                if (user != null)
                 {
-                    if (!FarmerExists(farmer.FarmerId))
-                    {
-                        return NotFound();
-                    }
-                    else
-                    {
-                        throw;
-                    }
+                    user.Email = farmer.Email;
+                    user.UserName = farmer.Email;
+                    user.FirstName = farmer.Name.Split(' ')[0];
+                    user.LastName = farmer.Name.Contains(' ') ? farmer.Name.Substring(farmer.Name.IndexOf(' ') + 1) : "";
+                    await _userManager.UpdateAsync(user);
                 }
+
+                await _context.SaveChangesAsync();
+
+                var currentUser = await _userManager.GetUserAsync(User);
+                if (currentUser != null)
+                {
+                    await _auditService.LogActionAsync(currentUser.Id, "Edit Farmer", $"Farmer ID: {farmer.FarmerId}, Name: {farmer.Name}");
+                }
+
                 return RedirectToAction(nameof(Index));
             }
-            return View(farmer);
+            input.UserId = farmer.UserId;
+            return View(input);
         }
 
         // GET: Farmer/Delete/5

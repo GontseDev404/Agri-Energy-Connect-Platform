@@ -14,7 +14,11 @@ public class ApiIntegrationTests : IClassFixture<WebApplicationFactory<Program>>
 
     public ApiIntegrationTests(WebApplicationFactory<Program> factory)
     {
-        _factory = factory;
+        var dbPath = Path.Combine(Path.GetTempPath(), $"aec-api-{Guid.NewGuid():N}.db");
+        _factory = factory.WithWebHostBuilder(builder =>
+        {
+            builder.UseSetting("ConnectionStrings:DefaultConnection", $"DataSource={dbPath}");
+        });
         _client = _factory.CreateClient();
     }
 
@@ -40,10 +44,10 @@ public class ApiIntegrationTests : IClassFixture<WebApplicationFactory<Program>>
     }
 
     [Fact]
-    public async Task Get_AuditLogs_ReturnsSuccess()
+    public async Task Get_AuditLogs_RequiresStaff()
     {
         var response = await _client.GetAsync("/api/AuditLogs");
-        Assert.Equal(HttpStatusCode.OK, response.StatusCode);
+        Assert.Equal(HttpStatusCode.Unauthorized, response.StatusCode);
     }
 
     [Fact]
@@ -68,10 +72,10 @@ public class ApiIntegrationTests : IClassFixture<WebApplicationFactory<Program>>
     }
 
     [Fact]
-    public async Task Get_AuditLog_NotFound_Returns404()
+    public async Task Get_AuditLog_RequiresStaff()
     {
         var response = await _client.GetAsync("/api/AuditLogs/99999");
-        Assert.Equal(HttpStatusCode.NotFound, response.StatusCode);
+        Assert.Equal(HttpStatusCode.Unauthorized, response.StatusCode);
     }
 
     private async Task<HttpClient> GetAuthenticatedClientAsync(string email, string password)
@@ -128,27 +132,29 @@ public class ApiIntegrationTests : IClassFixture<WebApplicationFactory<Program>>
             };
             var createResp = await client.PostAsJsonAsync("/api/Forum", post);
             Assert.Equal(HttpStatusCode.Created, createResp.StatusCode);
+            using var created = System.Text.Json.JsonDocument.Parse(await createResp.Content.ReadAsStringAsync());
+            var postId = created.RootElement.GetProperty("id").GetInt32();
 
             // GET (list)
             var getResp = await client.GetAsync("/api/Forum");
             Assert.Equal(HttpStatusCode.OK, getResp.StatusCode);
 
             // GET (single, should find the created post)
-            var getOneResp = await client.GetAsync("/api/Forum/1");
+            var getOneResp = await client.GetAsync($"/api/Forum/{postId}");
             Assert.Equal(HttpStatusCode.OK, getOneResp.StatusCode);
 
             // UPDATE (should work for the creator)
             var update = new { title = "Updated Title" };
-            var updateResp = await client.PutAsJsonAsync("/api/Forum/1", update);
+            var updateResp = await client.PutAsJsonAsync($"/api/Forum/{postId}", update);
             Assert.Equal(HttpStatusCode.NoContent, updateResp.StatusCode);
 
             // ADD REPLY (should work)
             var reply = new { content = "Test reply" };
-            var replyResp = await client.PostAsJsonAsync("/api/Forum/1/replies", reply);
+            var replyResp = await client.PostAsJsonAsync($"/api/Forum/{postId}/replies", reply);
             Assert.Equal(HttpStatusCode.Created, replyResp.StatusCode);
 
             // DELETE (should work for the creator)
-            var deleteResp = await client.DeleteAsync("/api/Forum/1");
+            var deleteResp = await client.DeleteAsync($"/api/Forum/{postId}");
             Assert.Equal(HttpStatusCode.NoContent, deleteResp.StatusCode);
         }
         catch (Exception ex) when (ex.Message.Contains("Login failed"))
@@ -215,7 +221,7 @@ public class ApiIntegrationTests : IClassFixture<WebApplicationFactory<Program>>
         try
         {
             // Use seeded Admin account (if exists)
-            var client = await GetAuthenticatedClientAsync("admin@agrienergy.com", "Admin1!");
+            var client = await GetAuthenticatedClientAsync("admin@agrienergy.com", "Admin123!");
             
             // GET (list) - Should work for admin
             var getResp = await client.GetAsync("/api/AuditLogs");

@@ -18,8 +18,6 @@
                     <div class="aec-card-body">
                         <div asp-validation-summary="ModelOnly" class="aec-validation" role="alert"></div>
                         <input type="hidden" asp-for="ProductId" />
-                        <input type="hidden" asp-for="FarmerId" />
-
                         <div class="aec-form-group">
                             <label asp-for="Name" class="aec-label" data-translate-key="ProductName">@Localizer["ProductName"]</label>
                             <input asp-for="Name" id="Name" class="aec-input" aria-required="true" aria-describedby="name-validation" />

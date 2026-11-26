@@ -21,7 +21,7 @@ namespace ST10038937_prog7311_poe1.Controllers
         public async Task<IActionResult> Index(string? userId, string? action, DateTime? startDate, DateTime? endDate)
         {
             string cacheKey = $"auditLogs_{userId}_{action}_{startDate}_{endDate}";
-            if (!_cache.TryGetValue(cacheKey, out List<ST10038937_prog7311_poe1.Models.AuditLog> auditLogsList))
+            if (!_cache.TryGetValue(cacheKey, out List<ST10038937_prog7311_poe1.Models.AuditLog>? auditLogsList))
             {
                 var auditLogs = _context.AuditLogs.AsNoTracking().AsQueryable();
 

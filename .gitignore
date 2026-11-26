@@ -1,0 +1,32 @@
+# Build output
+[Bb]in/
+[Oo]bj/
+[Ll]og/
+[Ll]ogs/
+.vs/
+*.user
+*.suo
+*.userosscache
+*.sln.docstates
+
+# Local databases and secrets
+*.db
+*.db-shm
+*.db-wal
+app.db
+appsettings.*.local.json
+secrets.json
+
+# Test and tooling artefacts
+TestResults/
+coverage/
+*.coverage
+.idea/
+.vscode/*
+!.vscode/settings.json
+!.vscode/tasks.json
+!.vscode/launch.json
+
+# OS files
+.DS_Store
+Thumbs.db
